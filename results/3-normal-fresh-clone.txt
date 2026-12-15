@@ -1,0 +1,23 @@
+{
+  "events": 1000,
+  "requests_incl_duplicates": 1100,
+  "concurrency": 50,
+  "worker_killed": false,
+  "acknowledged": 1000,
+  "never_acknowledged": 0,
+  "resent_by_sender": 0,
+  "ack_ms_p50": 756,
+  "ack_ms_p95": 1062,
+  "ack_ms_max": 1703,
+  "send_seconds": 18.1,
+  "all_done_seconds": 35.9,
+  "stored": 1000,
+  "done": 1000,
+  "pending": 0,
+  "recovered_by_sweeper": 1,
+  "api_calls": 1064,
+  "api_503s": 64,
+  "api_repeat_calls_absorbed": 0,
+  "students_with_access": 1000,
+  "lost": 0
+}

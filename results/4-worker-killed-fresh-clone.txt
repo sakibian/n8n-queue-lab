@@ -1,0 +1,24 @@
+worker 1 killed (SIGKILL) at request 441 of 1100
+{
+  "events": 1000,
+  "requests_incl_duplicates": 1100,
+  "concurrency": 50,
+  "worker_killed": true,
+  "acknowledged": 1000,
+  "never_acknowledged": 0,
+  "resent_by_sender": 2,
+  "ack_ms_p50": 1046,
+  "ack_ms_p95": 1262,
+  "ack_ms_max": 1360,
+  "send_seconds": 23,
+  "all_done_seconds": 30.3,
+  "stored": 1000,
+  "done": 1000,
+  "pending": 0,
+  "recovered_by_sweeper": 8,
+  "api_calls": 1061,
+  "api_503s": 55,
+  "api_repeat_calls_absorbed": 6,
+  "students_with_access": 1000,
+  "lost": 0
+}

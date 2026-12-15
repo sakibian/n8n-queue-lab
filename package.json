@@ -1,0 +1,18 @@
+{
+  "name": "n8n-queue-lab",
+  "private": true,
+  "description": "n8n queue mode with Redis, Postgres and two workers, load tested with simulated purchases",
+  "license": "MIT",
+  "dependencies": {
+    "n8n": "2.38.6"
+  },
+  "engines": {
+    "node": ">=24"
+  },
+  "scripts": {
+    "start": "./lab.sh start",
+    "stop": "./lab.sh stop",
+    "test:load": "node scripts/load-test.mjs",
+    "test:crash": "node scripts/load-test.mjs --kill-worker"
+  }
+}
