@@ -8,19 +8,19 @@ It runs n8n 2.38.6 in queue mode with Redis, Postgres and two workers, and a fak
 
 Measured on one Apple M2 laptop with 8 GB of RAM. 1,000 purchases, 50 at a time, every 10th one sent twice.
 
-| | Both workers up | Both workers up, run 2 | Worker 1 killed midway | Worker 1 killed, run 2 |
-|---|---|---|---|---|
-| Purchases stored | 1,000 | 1,000 | 1,000 | 1,000 |
-| Students with access | 1,000 | 1,000 | 1,000 | 1,000 |
-| Lost | 0 | 0 | 0 | 0 |
-| Webhook answer, median | 877 ms | 756 ms | 1,031 ms | 1,046 ms |
-| Webhook answer, 95th percentile | 1,735 ms | 1,062 ms | 1,202 ms | 1,262 ms |
-| Everything finished after | 23 s | 36 s | 54 s | 30 s |
-| Requests the sender had to repeat | 0 | 0 | 2 | 2 |
-| Recovered by the sweeper | 0 | 1 | 8 | 8 |
-| Repeat API calls made harmless by the key | 0 | 0 | 7 | 6 |
+| | Workers up, run 1 | Workers up, run 2 | Worker killed, run 1 | Worker killed, run 2 | Worker killed, run 3 |
+|---|---|---|---|---|---|
+| Purchases stored | 1,000 | 1,000 | 1,000 | 1,000 | 1,000 |
+| Students with access | 1,000 | 1,000 | 1,000 | 1,000 | 1,000 |
+| Lost | 0 | 0 | 0 | 0 | 0 |
+| Webhook answer, median | 877 ms | 756 ms | 1,031 ms | 1,046 ms | 1,135 ms |
+| Webhook answer, 95th percentile | 1,735 ms | 1,062 ms | 1,202 ms | 1,262 ms | 1,473 ms |
+| Everything finished after | 23 s | 36 s | 54 s | 30 s | 63 s |
+| Requests the sender had to repeat | 0 | 0 | 2 | 2 | 2 |
+| Recovered by the sweeper | 0 | 1 | 8 | 8 | 7 |
+| Repeat API calls made harmless by the key | 0 | 0 | 7 | 6 | 6 |
 
-Run 2 used a fresh clone of this repository. The finish time depends mostly on when the sweeper picks up the last stuck purchase. The raw output is in `results/`.
+The finish time depends mostly on when the sweeper picks up the last stuck purchase. The raw output is in `results/`.
 
 ## How it works
 
@@ -42,12 +42,22 @@ flowchart LR
 3. **Grant access with an idempotency key.** If a call is repeated, the course platform can recognise it.
 4. **Retry, then sweep.** Failed calls are tried three times. Every 10 seconds a second workflow picks up anything that has been pending for more than 20 seconds.
 
+The intake workflow:
+
+![n8n workflow: Purchase Webhook, Store Event, Acknowledge, New Event?, Grant Access, Mark Done](docs/workflow-intake.png)
+
+The sweeper workflow:
+
+![n8n workflow: Every 10 Seconds, Claim Stuck, Anything Stuck?, Grant Access, Mark Done](docs/workflow-sweeper.png)
+
 ## What I learned
 
-- Queue mode alone did not finish every job. After each kill, 8 stored purchases were stuck until the sweeper picked them up.
-- Most of those had already reached the course platform: 7 in the first run and 6 in the second. Without the idempotency key they would have been processed twice.
+- Queue mode alone did not finish every job. After each kill, 7 or 8 stored purchases were stuck until the sweeper picked them up.
+- Most of those had already reached the course platform: 7, 6 and 6 in the three runs. Without the idempotency key they would have been processed twice.
 - The n8n Postgres node returns `{ success: true }` when an update matches no rows. The first version of the sweeper called the API with an empty event because of that. There is now a check in front of it.
-- The killed worker's executions stay marked as "running" in n8n, so the purchases table is the thing to trust, not the execution list.
+- The killed worker's executions stay marked as "running" in n8n, so the purchases table is the thing to trust, not the execution list. In the screenshot below, the two "Running" rows belong to a worker that was killed 15 minutes earlier.
+
+![n8n execution list with two purchase executions still marked as running after the crash](docs/executions.png)
 
 ## Limits
 
